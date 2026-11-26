@@ -34,6 +34,12 @@
 </head>
 <body class="bg-ita-gray-light text-ita-black min-h-screen flex flex-col">
 
+    <!-- Notificação Toast (substitui alert nativo) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden bg-ita-black text-ita-white border-l-4 border-ita-yellow px-5 py-3 rounded shadow-lg text-sm flex items-center gap-3 transition-opacity duration-300">
+        <i class="fas fa-exclamation-circle text-ita-yellow"></i>
+        <span id="toastMessage"></span>
+    </div>
+
     <!-- Cabeçalho -->
     <header class="bg-ita-black text-ita-white border-b-4 border-ita-yellow shadow-md">
         <div class="container mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center">
@@ -81,7 +87,7 @@
 
             <!-- Botão de Atualização -->
             <button type="button" class="bg-ita-yellow text-ita-black font-bold py-2.5 px-6 text-sm rounded shadow cursor-default flex items-center gap-2" title="Data da última atualização dos dados">
-                <i class="fas fa-calendar-check"></i> Atualizado em 14/10/2026
+                <i class="fas fa-calendar-check"></i> Atualizado em 26/11/2026
             </button>
         </div>
 
@@ -167,7 +173,7 @@
             { year: 2026, month: 'Julho', expected: 2605733.90, realized: 2663064.91, date: '10/07/2026' }, // Atualizado conforme PDF (2.605.733,90 + 57.331,01)
             { year: 2026, month: 'Agosto', expected: 2605733.90, realized: 2663064.91, date: '10/08/2026' }, // Atualizado conforme PDF de Agosto de 2026
             { year: 2026, month: 'Setembro', expected: 2605733.90, realized: 2663064.91, date: '10/09/2026' },
-            { year: 2026, month: 'Outubro', expected: 2605733.90, realized: 0, date: '-' },
+            { year: 2026, month: 'Outubro', expected: 2605733.90, realized: 2663064.91, date: '14/10/2026' }, // Atualizado conforme PDF de Outubro de 2026 (2.605.733,90 + 57.331,01)
             { year: 2026, month: 'Novembro', expected: 2605733.90, realized: 0, date: '-' },
             { year: 2026, month: 'Dezembro', expected: 2605733.90, realized: 0, date: '-' },
 
@@ -216,6 +222,20 @@
 
         let currentFilteredData = [];
         let expandedState = {};
+        let toastTimeout = null;
+
+        // Função auxiliar para exibir avisos sem usar alert()
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            toast.classList.remove('hidden');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
 
         // Função para formatar moeda em Reais (BRL)
         const formatCurrency = (value) => {
@@ -368,77 +388,87 @@
 
         // Exportação para .CSV original
         function exportToCSV() {
-            if(currentFilteredData.length === 0) {
-                alert("Não há dados para exportar com os filtros atuais.");
-                return;
-            }
-
-            let csvContent = '\uFEFF'; 
-            csvContent += "Ano;Mês de Referência;Receita Prevista (R$);Receita Realizada (R$);Diferença (R$);Data do Recebimento\n";
-
-            currentFilteredData.forEach(row => {
-                const expectedStr = row.expected.toFixed(2).replace('.', ',');
-                let realizedStr = '';
-                let diffStr = '';
-                
-                if (row.date === '-') {
-                    realizedStr = '-';
-                    diffStr = '-';
-                } else {
-                    const diff = row.realized - row.expected;
-                    realizedStr = row.realized.toFixed(2).replace('.', ',');
-                    diffStr = diff.toFixed(2).replace('.', ',');
+            try {
+                if (currentFilteredData.length === 0) {
+                    showToast("Não há dados para exportar com os filtros atuais.");
+                    return;
                 }
 
-                csvContent += `${row.year};${row.month};"${expectedStr}";"${realizedStr}";"${diffStr}";${row.date}\n`;
-            });
+                let csvContent = '\uFEFF'; 
+                csvContent += "Ano;Mês de Referência;Receita Prevista (R$);Receita Realizada (R$);Diferença (R$);Data do Recebimento\n";
 
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-            const url = URL.createObjectURL(blob);
-            
-            link.setAttribute("href", url);
-            link.setAttribute("download", "transparencia_receitas_itabuna.csv");
-            link.style.visibility = 'hidden';
-            
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+                currentFilteredData.forEach(row => {
+                    const expectedStr = row.expected.toFixed(2).replace('.', ',');
+                    let realizedStr = '';
+                    let diffStr = '';
+                    
+                    if (row.date === '-') {
+                        realizedStr = '-';
+                        diffStr = '-';
+                    } else {
+                        const diff = row.realized - row.expected;
+                        realizedStr = row.realized.toFixed(2).replace('.', ',');
+                        diffStr = diff.toFixed(2).replace('.', ',');
+                    }
+
+                    csvContent += `${row.year};${row.month};"${expectedStr}";"${realizedStr}";"${diffStr}";${row.date}\n`;
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute("href", url);
+                link.setAttribute("download", "transparencia_receitas_itabuna.csv");
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error("Erro ao exportar CSV:", error);
+                showToast("Ocorreu um erro ao gerar o arquivo CSV.");
+            }
         }
 
         // Exportação para .XLSX usando SheetJS
         function exportToXLSX() {
-            if(currentFilteredData.length === 0) {
-                alert("Não há dados para exportar com os filtros atuais.");
-                return;
+            try {
+                if (currentFilteredData.length === 0) {
+                    showToast("Não há dados para exportar com os filtros atuais.");
+                    return;
+                }
+
+                // Preparar os dados para a folha de cálculo
+                const dataToExport = currentFilteredData.map(row => {
+                    const isFuture = row.date === '-';
+                    const realized = isFuture ? null : row.realized;
+                    const diff = isFuture ? null : (row.realized - row.expected);
+
+                    return {
+                        "Ano": row.year,
+                        "Mês de Referência": row.month,
+                        "Receita Prevista (R$)": row.expected,
+                        "Receita Realizada (R$)": realized,
+                        "Diferença (R$)": diff,
+                        "Data do Recebimento": row.date
+                    };
+                });
+
+                // Criar um novo workbook (pasta de trabalho)
+                const wb = XLSX.utils.book_new();
+                // Criar a worksheet a partir do JSON de dados
+                const ws = XLSX.utils.json_to_sheet(dataToExport);
+
+                // Adicionar folha à pasta
+                XLSX.utils.book_append_sheet(wb, ws, "Receitas");
+
+                // Acionar o download do ficheiro Excel
+                XLSX.writeFile(wb, "transparencia_receitas_itabuna.xlsx");
+            } catch (error) {
+                console.error("Erro ao exportar XLSX:", error);
+                showToast("Ocorreu um erro ao gerar o arquivo XLSX.");
             }
-
-            // Preparar os dados para a folha de cálculo
-            const dataToExport = currentFilteredData.map(row => {
-                const isFuture = row.date === '-';
-                const realized = isFuture ? null : row.realized;
-                const diff = isFuture ? null : (row.realized - row.expected);
-
-                return {
-                    "Ano": row.year,
-                    "Mês de Referência": row.month,
-                    "Receita Prevista (R$)": row.expected,
-                    "Receita Realizada (R$)": realized,
-                    "Diferença (R$)": diff,
-                    "Data do Recebimento": row.date
-                };
-            });
-
-            // Criar um novo workbook (pasta de trabalho)
-            const wb = XLSX.utils.book_new();
-            // Criar a worksheet a partir do JSON de dados
-            const ws = XLSX.utils.json_to_sheet(dataToExport);
-
-            // Adicionar folha à pasta
-            XLSX.utils.book_append_sheet(wb, ws, "Receitas");
-
-            // Acionar o download do ficheiro Excel
-            XLSX.writeFile(wb, "transparencia_receitas_itabuna.xlsx");
         }
 
         // Event Listeners para os filtros
