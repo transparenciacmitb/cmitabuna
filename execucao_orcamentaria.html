@@ -70,7 +70,7 @@
                     <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    Atualizado em: 13/10/2026
+                    Atualizado em: 26/11/2026
                 </button>
             </div>
         </div>
@@ -120,6 +120,7 @@
                     <label for="filtroMes" class="text-sm font-bold text-gray-800 whitespace-nowrap">Mês:</label>
                     <select id="filtroMes" onchange="renderizar()" class="block w-full md:w-40 rounded-md border-gray-400 shadow-sm focus:border-black focus:ring-black sm:text-sm p-2 border bg-white font-medium">
                         <option value="Todos">Exibir Todos</option>
+                        <option value="Outubro">Outubro</option>
                         <option value="Setembro">Setembro</option>
                         <option value="Agosto">Agosto</option>
                         <option value="Julho">Julho</option>
@@ -174,11 +175,23 @@
     </div>
 
     <script>
-        // Base de dados estruturada a partir dos PDFs (Atualizada com Setembro/2026)
+        // Base de dados estruturada a partir dos PDFs (Atualizada com Outubro/2026)
         const dadosDespesas = [
             {
                 ano: "2026",
                 meses: [
+                    {
+                        mes: "Outubro",
+                        linhas: [
+                            { descricao: "01.031.0001.1001 - CONSTRUÇÃO, AMPLIAÇÃO E MODERNIZAÇÃO", dotacaoAtualizada: "378.000,00", empMes: "-1.476,40", empAte: "289.166,90", liqMes: "64.925,00", liqAte: "279.893,30", pagoMes: "64.925,00", pagoAte: "279.893,30", tipo: "detalhe" },
+                            { descricao: "01.031.0001.2001 - GESTÃO MANUTENÇÃO DOS SERVIÇOS", dotacaoAtualizada: "3.415.000,00", empMes: "94.424,12", empAte: "2.355.717,07", liqMes: "56.002,28", liqAte: "1.383.318,42", pagoMes: "56.149,14", pagoAte: "1.382.615,28", tipo: "detalhe" },
+                            { descricao: "01.031.0001.2002 - GESTÃO DE PESSOAL E ENCARGOS", dotacaoAtualizada: "25.937.836,85", empMes: "0,00", empAte: "25.385.641,68", liqMes: "1.979.878,85", liqAte: "20.284.907,76", pagoMes: "1.979.878,85", pagoAte: "20.284.907,76", tipo: "detalhe" },
+                            { descricao: "01.031.0001.2003 - QUALIFICAÇÃO E CAPACITAÇÃO", dotacaoAtualizada: "250.000,00", empMes: "0,00", empAte: "11.314,40", liqMes: "0,00", liqAte: "8.397,89", pagoMes: "0,00", pagoAte: "8.397,89", tipo: "detalhe" },
+                            { descricao: "DESPESAS CORRENTES", dotacaoAtualizada: "29.552.836,85", empMes: "94.424,12", empAte: "27.752.673,15", liqMes: "2.035.881,13", liqAte: "21.676.624,07", pagoMes: "2.036.027,99", pagoAte: "21.675.920,93", tipo: "subtotal" },
+                            { descricao: "DESPESAS DE CAPITAL", dotacaoAtualizada: "428.000,00", empMes: "-1.476,40", empAte: "289.166,90", liqMes: "64.925,00", liqAte: "279.893,30", pagoMes: "64.925,00", pagoAte: "279.893,30", tipo: "subtotal" },
+                            { descricao: "TOTAL GERAL", dotacaoAtualizada: "29.980.836,85", empMes: "92.947,72", empAte: "28.041.840,05", liqMes: "2.100.806,13", liqAte: "21.956.517,37", pagoMes: "2.100.952,99", pagoAte: "21.955.814,23", tipo: "total" }
+                        ]
+                    },
                     {
                         mes: "Setembro",
                         linhas: [
